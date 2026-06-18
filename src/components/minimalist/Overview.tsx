@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { motion } from "framer-motion";
-import type { Location } from "../types";
-import { thisYear } from "../lib/stats";
+import type { Location } from "../../types";
+import { thisYear } from "../../lib/stats";
 import PlaceCard from "./PlaceCard";
 
 interface Props {

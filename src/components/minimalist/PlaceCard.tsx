@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
 import { useMemo } from "react";
-import type { Location } from "../types";
-import { usePhotos } from "../hooks/usePhotos";
-import { blobUrl } from "../lib/blobUrl";
-import { thisYear } from "../lib/stats";
+import type { Location } from "../../types";
+import { usePhotos } from "../../hooks/usePhotos";
+import { blobUrl } from "../../lib/blobUrl";
+import { thisYear } from "../../lib/stats";
 
 interface Props {
   location: Location;

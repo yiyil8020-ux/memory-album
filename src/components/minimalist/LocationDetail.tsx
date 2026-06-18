@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import type { Location, Photo } from "../types";
-import { usePhotos } from "../hooks/usePhotos";
-import { groupByMonth, thisYear } from "../lib/stats";
-import { db } from "../lib/db";
-import { blobUrl } from "../lib/blobUrl";
+import type { Location, Photo } from "../../types";
+import { usePhotos } from "../../hooks/usePhotos";
+import { groupByMonth, thisYear } from "../../lib/stats";
+import { db } from "../../lib/db";
+import { blobUrl } from "../../lib/blobUrl";
 import PhotoGrid from "./PhotoGrid";
 
 interface Props {

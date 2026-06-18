@@ -1,5 +1,5 @@
-import type { Photo } from "../types";
-import { blobUrl } from "../lib/blobUrl";
+import type { Photo } from "../../types";
+import { blobUrl } from "../../lib/blobUrl";
 
 interface Props {
   photos: Photo[];

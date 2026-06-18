@@ -1,61 +1,64 @@
+import { motion } from "framer-motion";
+
 interface EmptyStateProps {
   onPickFiles: () => void;
   onPickFolder: () => void;
 }
 
+const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
 export default function EmptyState({ onPickFiles, onPickFolder }: EmptyStateProps) {
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
-      {/* 胶片图标 */}
-      <div className="relative mb-8">
-        <div className="film-strip h-[140px] w-[180px] rounded-md px-3 py-5">
-          <div className="flex h-full w-full items-center justify-center rounded-sm bg-gradient-to-br from-accent/20 to-sepia/30">
-            <svg
-              width="64"
-              height="64"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#3a342c"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="12" cy="12" r="3.5" />
-              <path d="M8.5 3v2.5M15.5 3v2.5M8.5 18.5V21M15.5 18.5V21" />
-            </svg>
-          </div>
-        </div>
-      </div>
+    <div className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center px-6 py-24 text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: EASE }}
+      >
+        <div className="eyebrow mb-6">memory · album</div>
 
-      <h1 className="font-hand text-5xl text-ink mb-3">回忆相册</h1>
-      <p className="text-sepia text-base mb-1 max-w-md">
-        把照片拖进来，或选择文件夹
-      </p>
-      <p className="text-sepia/70 text-sm mb-8 max-w-md">
-        会自动读取位置和时间，把同一地点的照片叠在一起，
-        数一数你一共去过几次
-      </p>
+        <h1 className="font-serif text-7xl text-ink leading-[0.95] tracking-tighter md:text-8xl">
+          回忆相册
+        </h1>
 
-      <div className="flex flex-wrap items-center justify-center gap-3">
+        <p className="mx-auto mt-8 max-w-xl font-serif text-xl text-secondary leading-relaxed tracking-tightish">
+          把照片导入进来，会按位置和时间自动整理，
+          <br className="hidden sm:block" />
+          告诉你"一共去过几次某个地方"。
+        </p>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.16, ease: EASE }}
+        className="mt-14 flex flex-wrap items-center justify-center gap-3"
+      >
         <button
           onClick={onPickFiles}
-          className="rounded-full bg-accent px-7 py-3 font-medium text-white shadow-lg shadow-accent/30 transition hover:bg-accentdark hover:shadow-accent/40 active:scale-95"
+          className="rounded-md bg-ink px-6 py-3 text-sm font-medium text-canvas transition hover:bg-ink/85 active:scale-[0.98]"
         >
           选择照片
         </button>
         <button
           onClick={onPickFolder}
-          className="rounded-full border border-sepia/40 bg-white/50 px-7 py-3 font-medium text-ink backdrop-blur transition hover:bg-white/80 active:scale-95"
+          className="rounded-md border border-border bg-surface px-6 py-3 text-sm font-medium text-ink transition hover:border-ink/30 active:scale-[0.98]"
         >
           选择文件夹
         </button>
-      </div>
+      </motion.div>
 
-      <p className="mt-10 text-xs text-sepia/60 max-w-sm">
-        🔒 所有照片只在你的浏览器里处理，不会上传到任何服务器。
-        仅 GPS 坐标会查询一次地名（用于显示）。
-      </p>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.32, ease: EASE }}
+        className="mt-20 w-full max-w-md"
+      >
+        <div className="h-px bg-border" aria-hidden />
+        <p className="mt-6 font-mono text-[11px] uppercase tracking-wider text-secondary">
+          all photos stay on your device · only gps coordinates are sent for place names
+        </p>
+      </motion.div>
     </div>
   );
 }

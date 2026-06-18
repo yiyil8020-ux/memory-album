@@ -9,7 +9,8 @@ interface Props {
   onPreview?: (photo: Photo) => void;
 }
 
-/** 照片网格。可点选封面 / 可点开大图预览。 */
+/** 极简照片网格：1px 边框、4px 圆角、hover 极淡阴影。
+ *  封面标记用极淡黄色徽章；非封面 hover 出现 SET COVER 文字按钮。 */
 export default function PhotoGrid({
   photos,
   coverPhotoId,
@@ -18,39 +19,46 @@ export default function PhotoGrid({
   onPreview,
 }: Props) {
   return (
-    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
+    <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
       {photos.map((p) => {
         const isCover = p.id === coverPhotoId;
         return (
           <div
             key={p.id}
-            className="group relative aspect-square overflow-hidden rounded-md bg-paperdark"
+            className="group relative aspect-square overflow-hidden rounded-md border border-border bg-canvas transition-shadow duration-200 hover:shadow-subtle"
           >
             <img
               src={blobUrl(p.thumb)}
               alt={p.name}
-              className="h-full w-full cursor-pointer object-cover transition-transform duration-300 group-hover:scale-105"
+              className="h-full w-full cursor-pointer object-cover"
               onClick={() => onPreview?.(p)}
               loading="lazy"
             />
 
-            {/* 封面标记 */}
+            {/* 封面标记：极淡黄底徽章 */}
             {isCover && (
-              <div className="absolute left-1.5 top-1.5 rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-white shadow">
-                封面
+              <div className="absolute left-2 top-2 rounded bg-accent-yellow-bg px-1.5 py-0.5">
+                <span
+                  className="font-mono text-[10px] uppercase tracking-wider"
+                  style={{ color: "#956400" }}
+                >
+                  cover
+                </span>
               </div>
             )}
 
-            {/* 设为封面按钮 */}
+            {/* 非封面 hover：SET COVER 文字按钮 */}
             {selectable && !isCover && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   onSelectCover?.(p.id);
                 }}
-                className="absolute inset-x-1.5 bottom-1.5 translate-y-full rounded-md bg-white/90 py-1 text-[11px] font-medium text-ink opacity-0 shadow transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100"
+                className="absolute right-2 top-2 rounded bg-surface/95 px-2 py-1 opacity-0 backdrop-blur transition-opacity duration-200 group-hover:opacity-100"
               >
-                设为封面
+                <span className="font-mono text-[10px] uppercase tracking-wider text-ink">
+                  set cover
+                </span>
               </button>
             )}
           </div>

@@ -81,8 +81,8 @@ export default function App() {
 
   if (hasData === null) {
     return (
-      <div className="flex h-screen items-center justify-center text-sepia">
-        加载中…
+      <div className="flex h-screen items-center justify-center">
+        <span className="eyebrow">loading</span>
       </div>
     );
   }
@@ -123,22 +123,28 @@ export default function App() {
       />
 
       {dragging && (
-        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-accent/10 backdrop-blur-sm">
-          <div className="rounded-3xl border-4 border-dashed border-accent bg-white/70 px-12 py-10 text-center">
-            <p className="font-hand text-4xl text-accent">松手放下</p>
-            <p className="text-sepia mt-2">把照片或文件夹拖到这里</p>
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 backdrop-blur-sm">
+          <div className="rounded-xl border border-dashed border-ink/40 bg-surface px-10 py-8 text-center shadow-subtle">
+            <div className="eyebrow mb-3">drop here</div>
+            <p className="font-serif text-3xl text-ink tracking-tightish">
+              松手放下
+            </p>
+            <p className="mt-1 text-sm text-secondary">把照片或文件夹拖到这里</p>
           </div>
         </div>
       )}
 
       {importing && (
-        <div className="fixed bottom-6 right-6 z-40 rounded-2xl bg-white/90 p-4 shadow-polaroid backdrop-blur">
-          <p className="text-sm text-ink">
-            正在整理 {progress.done}/{progress.total}
-          </p>
-          <div className="mt-2 h-1.5 w-48 overflow-hidden rounded-full bg-paperdark">
+        <div className="fixed bottom-6 right-6 z-40 w-64 rounded-md border border-border bg-surface p-4 shadow-subtle">
+          <div className="flex items-baseline justify-between">
+            <span className="eyebrow">importing</span>
+            <span className="font-mono text-xs text-secondary">
+              {progress.done}/{progress.total}
+            </span>
+          </div>
+          <div className="mt-3 h-px w-full overflow-hidden bg-border">
             <div
-              className="h-full bg-accent transition-all"
+              className="h-full bg-ink transition-all duration-200"
               style={{
                 width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%`,
               }}

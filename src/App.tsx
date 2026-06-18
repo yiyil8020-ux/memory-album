@@ -227,23 +227,31 @@ export default function App() {
               onPickFolder={() => dirRef.current?.click()}
             />
           ) : (
-            <AnimatePresence mode="wait">
-              {openLoc ? (
-                <LocationDetail
-                  key={`detail-${openLoc.id}`}
-                  location={openLoc}
-                  onClose={() => openLocation(null)}
-                  onCoverChange={handleCoverChange}
-                />
-              ) : (
-                <Overview
-                  key="overview"
-                  locations={locations}
-                  onOpen={(id: string) => openLocation(id)}
-                  onAdd={() => fileRef.current?.click()}
-                />
-              )}
-            </AnimatePresence>
+            <div className="relative">
+              {/* 总览墙始终在底层；展开态时自己会淡出非选中卡片 */}
+              <Overview
+                key="overview"
+                locations={locations}
+                expandedLocationId={openLocationId}
+                onOpen={(id: string) => openLocation(id)}
+                onAdd={() => fileRef.current?.click()}
+              />
+
+              {/* 详情覆盖在上层，与 Overview 同时存在 —— 这样照片的
+                  共享 layoutId 才能完成从卡片到时间轴的"扑克牌展开"过渡 */}
+              <AnimatePresence>
+                {openLoc && (
+                  <div className="absolute inset-0 z-10">
+                    <LocationDetail
+                      key={`detail-${openLoc.id}`}
+                      location={openLoc}
+                      onClose={() => openLocation(null)}
+                      onCoverChange={handleCoverChange}
+                    />
+                  </div>
+                )}
+              </AnimatePresence>
+            </div>
           )}
         </div>
       </AnimatePresence>

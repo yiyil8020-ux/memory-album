@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import type { Photo } from "../../types";
 import { blobUrl } from "../../lib/blobUrl";
 
@@ -9,7 +10,8 @@ interface Props {
   onPreview?: (photo: Photo) => void;
 }
 
-/** 照片网格。可点选封面 / 可点开大图预览。 */
+/** 照片网格。可点选封面 / 可点开大图预览。
+ *  每张 img 带 layoutId，与总览墙的拍立得卡片共享位置过渡（"扑克牌展开"）。 */
 export default function PhotoGrid({
   photos,
   coverPhotoId,
@@ -26,7 +28,8 @@ export default function PhotoGrid({
             key={p.id}
             className="group relative aspect-square overflow-hidden rounded-md bg-paperdark"
           >
-            <img
+            <motion.img
+              layoutId={`photo-${p.id}`}
               src={blobUrl(p.thumb)}
               alt={p.name}
               className="h-full w-full cursor-pointer object-cover transition-transform duration-300 group-hover:scale-105"

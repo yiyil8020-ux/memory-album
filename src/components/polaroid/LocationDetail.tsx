@@ -14,9 +14,9 @@ interface Props {
 }
 
 /**
- * 地点详情：内嵌渲染（非模态层）。
- * 头部：返回 + 封面拍立得 + 大标题 + 次数统计（一体化）。
- * 主体：竖向时间轴 —— 月份标签（小）+ 下方照片网格（大）。
+ * 地点详情：内嵌渲染。不自带入场动画 ——
+ * 照片通过共享 layoutId 从总览墙的拍立得卡片"扑克牌展开"过来。
+ * 其它文字（标题/统计/时间轴）用极轻淡入跟随。
  */
 export default function LocationDetail({ location, onClose, onCoverChange }: Props) {
   const photos = usePhotos(location.photoIds);
@@ -45,32 +45,30 @@ export default function LocationDetail({ location, onClose, onCoverChange }: Pro
   };
 
   return (
-    <motion.div
-      key={`detail-${location.id}`}
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto max-w-5xl px-6 py-8"
-    >
+    <div className="mx-auto max-w-5xl px-6 py-8">
       {/* 顶部返回 */}
-      <button
+      <motion.button
         onClick={onClose}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3, duration: 0.3 }}
         className="mb-6 inline-flex items-center gap-1.5 rounded-full bg-white/60 px-4 py-2 text-sm text-ink-warm shadow-sm backdrop-blur transition hover:bg-white/90 active:scale-95"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="m15 18-6-6 6-6" />
         </svg>
         返回相册
-      </button>
+      </motion.button>
 
-      {/* 一体化头部：封面 + 标题 + 统计 */}
+      {/* 一体化头部：封面 + 标题 + 统计。封面 img 带 layoutId，会从卡片飞过来 */}
       <header className="mb-12 flex flex-col items-center text-center">
         {cover && (
           <div
             className="polaroid relative mb-7"
             style={{ width: 260, transform: "rotate(-2deg)" }}
           >
+            {/* 注意：head 里的封面不参与 layout 过渡（避免从卡片位置飞到中央造成视觉混乱）。
+                让网格里的同张照片做 layout 即可。这里普通渲染。 */}
             <div className="h-[240px] w-full overflow-hidden rounded-sm bg-paperdark">
               <img
                 src={blobUrl(cover.thumb)}
@@ -84,10 +82,29 @@ export default function LocationDetail({ location, onClose, onCoverChange }: Pro
           </div>
         )}
 
-        <h2 className="font-hand text-5xl text-ink-warm leading-tight">{location.name}</h2>
-        <p className="mt-1 text-sm text-sepia">{location.fullName}</p>
+        <motion.h2
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25, duration: 0.35 }}
+          className="font-hand text-5xl text-ink-warm leading-tight"
+        >
+          {location.name}
+        </motion.h2>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3, duration: 0.35 }}
+          className="mt-1 text-sm text-sepia"
+        >
+          {location.fullName}
+        </motion.p>
 
-        <div className="mt-5 flex flex-wrap items-baseline justify-center gap-x-7 gap-y-1 text-ink-warm">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.35, duration: 0.35 }}
+          className="mt-5 flex flex-wrap items-baseline justify-center gap-x-7 gap-y-1 text-ink-warm"
+        >
           <span className="text-base">
             一共去了 <b className="text-accent text-3xl font-medium">{location.visitCount}</b> 次
           </span>
@@ -97,26 +114,23 @@ export default function LocationDetail({ location, onClose, onCoverChange }: Pro
             </span>
           )}
           <span className="text-sm text-sepia">{location.photoIds.length} 张照片</span>
-        </div>
+        </motion.div>
       </header>
 
       {/* 竖向时间轴 */}
       <div className="relative">
         {/* 贯穿左侧的细线 */}
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4, duration: 0.4 }}
           className="pointer-events-none absolute left-[5px] top-3 bottom-3 w-px bg-gradient-to-b from-sepia/10 via-sepia/30 to-sepia/10"
           aria-hidden
         />
 
         <div className="space-y-12">
-          {months.map((g, i) => (
-            <motion.section
-              key={g.key}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.05 * i, duration: 0.4 }}
-              className="relative pl-8"
-            >
+          {months.map((g) => (
+            <section key={g.key} className="relative pl-8">
               {/* 时间节点 */}
               <span
                 className="absolute left-0 top-[7px] h-2.5 w-2.5 rounded-full bg-accent ring-4 ring-paper"
@@ -129,7 +143,7 @@ export default function LocationDetail({ location, onClose, onCoverChange }: Pro
                 <span className="text-xs text-sepia/70">· {g.photos.length} 张</span>
               </div>
 
-              {/* 照片网格（占大头） */}
+              {/* 照片网格（占大头）—— 照片通过 layoutId 从卡片飞过来 */}
               <PhotoGrid
                 photos={g.photos}
                 coverPhotoId={location.coverPhotoId}
@@ -137,7 +151,7 @@ export default function LocationDetail({ location, onClose, onCoverChange }: Pro
                 onSelectCover={handleSelectCover}
                 onPreview={(p) => setPreview(p)}
               />
-            </motion.section>
+            </section>
           ))}
           {months.length === 0 && (
             <div className="rounded-xl bg-white/50 px-4 py-8 text-center text-sepia">
@@ -181,6 +195,6 @@ export default function LocationDetail({ location, onClose, onCoverChange }: Pro
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }

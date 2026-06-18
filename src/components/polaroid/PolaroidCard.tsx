@@ -8,6 +8,8 @@ import { thisYear } from "../../lib/stats";
 interface Props {
   location: Location;
   index: number;
+  /** 是否处于展开状态：true 时整个卡片（除共享 layoutId 的照片外）淡出 */
+  expanded?: boolean;
   onOpen: () => void;
 }
 
@@ -17,7 +19,7 @@ function tilt(seed: number, base = 6): number {
   return ((x - Math.floor(x)) * 2 - 1) * base;
 }
 
-export default function PolaroidCard({ location, index, onOpen }: Props) {
+export default function PolaroidCard({ location, index, expanded = false, onOpen }: Props) {
   // 取封面 + 最多 3 张叠放示意照片
   const stackIds = useMemo(() => {
     const cover = location.coverPhotoId
@@ -39,17 +41,22 @@ export default function PolaroidCard({ location, index, onOpen }: Props) {
       onClick={onOpen}
       className="group relative block cursor-pointer focus:outline-none"
       initial={{ opacity: 0, y: 20, rotate: tilt(index) }}
-      animate={{ opacity: 1, y: 0, rotate: tilt(index) }}
-      whileHover={{ y: -6, rotate: 0, scale: 1.03, zIndex: 20 }}
+      animate={{
+        opacity: expanded ? 0 : 1,
+        y: 0,
+        rotate: tilt(index),
+      }}
+      whileHover={expanded ? undefined : { y: -6, rotate: 0, scale: 1.03, zIndex: 20 }}
       transition={{ type: "spring", stiffness: 260, damping: 22 }}
-      style={{ width: 220 }}
+      style={{ width: 220, pointerEvents: expanded ? "none" : "auto" }}
     >
       <div className="polaroid relative">
         {/* 叠放的照片（封面之下错位） */}
         {photos.slice(1).map((p, i) => (
-          <div
+          <motion.div
             key={p.id}
-            className="absolute left-1/2 top-3 z-0 h-[200px] w-[196px] -translate-x-1/2 overflow-hidden rounded-sm bg-paperdark stack-shadow"
+            layoutId={`photo-${p.id}`}
+            className="absolute left-1/2 top-3 z-0 h-[200px] w-[196px] overflow-hidden rounded-sm bg-paperdark stack-shadow"
             style={{
               transform: `translateX(-50%) translate(${tilt(index + i + 1, 3)}px, ${
                 (i + 1) * 6
@@ -61,13 +68,14 @@ export default function PolaroidCard({ location, index, onOpen }: Props) {
               alt=""
               className="h-full w-full object-cover opacity-60"
             />
-          </div>
+          </motion.div>
         ))}
 
         {/* 封面 */}
         <div className="relative z-10 h-[200px] w-full overflow-hidden rounded-sm bg-paperdark">
           {coverPhoto ? (
-            <img
+            <motion.img
+              layoutId={`photo-${coverPhoto.id}`}
               src={blobUrl(coverPhoto.thumb)}
               alt={location.name}
               className="h-full w-full object-cover"

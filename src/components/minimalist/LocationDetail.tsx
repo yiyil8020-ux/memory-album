@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { Location, Photo } from "../../types";
 import { usePhotos } from "../../hooks/usePhotos";
 import { groupByMonth, thisYear } from "../../lib/stats";
 import { db } from "../../lib/db";
 import { blobUrl } from "../../lib/blobUrl";
 import PhotoGrid from "./PhotoGrid";
+import PhotoLightbox from "../PhotoLightbox";
 
 interface Props {
   location: Location;
@@ -166,42 +167,8 @@ export default function LocationDetail({ location, onClose, onCoverChange }: Pro
         </div>
       </div>
 
-      {/* 大图预览 */}
-      <AnimatePresence>
-        {preview && (
-          <motion.div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/85 p-8"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            onClick={() => setPreview(null)}
-          >
-            <motion.img
-              key={preview.id}
-              src={blobUrl(preview.blob)}
-              alt={preview.name}
-              className="max-h-full max-w-full rounded-md"
-              initial={{ scale: 0.96 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.98 }}
-              transition={{ duration: 0.3, ease: EASE }}
-            />
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setPreview(null);
-              }}
-              className="absolute right-6 top-6 grid h-9 w-9 place-items-center rounded-md border border-white/20 text-white/90 backdrop-blur transition hover:bg-white/10"
-              aria-label="关闭"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* 大图预览（Portal 到 body，锁定视口 + 阻止底层滚动） */}
+      <PhotoLightbox photo={preview} onClose={() => setPreview(null)} />
     </motion.div>
   );
 }
